@@ -25,6 +25,15 @@ export class Board {
     this.#cells[index] = mark;
   }
 
+  // Empties an occupied cell again, e.g. to undo a move.
+  clearCell(index) {
+    this.#assertValidIndex(index);
+    if (this.isCellEmpty(index)) {
+      throw new Error(`Cell ${index} is already empty`);
+    }
+    this.#cells[index] = null;
+  }
+
   isCellEmpty(index) {
     return this.getCell(index) === null;
   }
@@ -41,6 +50,13 @@ export class Board {
 
   getCells() {
     return [...this.#cells];
+  }
+
+  // Independent copy of the current grid, e.g. for exploring moves without touching this board.
+  clone() {
+    const copy = new Board();
+    copy.#cells = [...this.#cells];
+    return copy;
   }
 
   reset() {

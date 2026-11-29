@@ -9,6 +9,14 @@
 <body>
 <main>
   <h1>Tic-Tac-Toe</h1>
+  <div class="mode-picker">
+    <label for="mode-select">Opponent</label>
+    <select id="mode-select">
+      <option value="two-players">Two players</option>
+      <option value="computer-easy">Computer (easy)</option>
+      <option value="computer-hard">Computer (hard)</option>
+    </select>
+  </div>
   <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="board-help" class="visually-hidden">
     Use the arrow keys to move between cells, Home and End to jump to the start or end of a row,
@@ -18,7 +26,23 @@
     <div id="board" role="grid" aria-label="Game board" aria-describedby="board-help"></div>
     <div id="win-line" class="win-line" aria-hidden="true"></div>
   </div>
-  <button id="reset-button" type="button">New Game</button>
+  <div class="actions">
+    <button id="undo-button" type="button">Undo</button>
+    <button id="reset-button" type="button">New Game</button>
+  </div>
+  <div class="panels">
+    <section class="panel" aria-labelledby="history-heading">
+      <h2 id="history-heading">Moves</h2>
+      <ol id="move-history"></ol>
+      <p id="move-history-empty" class="panel-empty">No moves yet.</p>
+    </section>
+    <section class="panel" aria-labelledby="statistics-heading">
+      <h2 id="statistics-heading">Statistics</h2>
+      <p id="statistics-mode" class="panel-caption"></p>
+      <dl id="statistics"></dl>
+      <button id="clear-statistics-button" type="button">Reset statistics</button>
+    </section>
+  </div>
 </main>
 <div id="version"></div>
 <script type="module" src="src/main.js"></script>

@@ -35,9 +35,12 @@ describe("GameEngine constructor validation", () => {
     expect(engine.result.status).toBe("in-progress");
   });
 
-  it.each([undefined, null, {}, { setCell() {} }])("rejects an invalid board: %o", (board) => {
-    expect(() => createEngine({ board })).toThrow(TypeError);
-  });
+  it.each([undefined, null, {}, { setCell() {} }, { setCell() {}, reset() {} }])(
+    "rejects an invalid board: %o",
+    (board) => {
+      expect(() => createEngine({ board })).toThrow(TypeError);
+    }
+  );
 
   it.each([undefined, null, "XO", {}])("rejects players that are not an array: %o", (players) => {
     expect(() => createEngine({ players })).toThrow(TypeError);
@@ -282,5 +285,130 @@ describe("GameEngine win strategy contract", () => {
     engine.playMove(0);
 
     expect(getResult).toHaveBeenCalledWith(board);
+  });
+});
+
+describe("GameEngine move history", () => {
+  it("starts empty", () => {
+    expect(createEngine().moves).toEqual([]);
+  });
+
+  it("records every move with its mark, oldest first", () => {
+    const engine = createEngine();
+    playMoves(engine, [4, 0, 8]);
+
+    expect(engine.moves).toEqual([
+      { cellIndex: 4, mark: "X" },
+      { cellIndex: 0, mark: "O" },
+      { cellIndex: 8, mark: "X" },
+    ]);
+  });
+
+  it("includes the move that ends the game", () => {
+    const engine = createEngine();
+    playMoves(engine, X_WINS_MOVES);
+
+    expect(engine.moves.map(({ cellIndex }) => cellIndex)).toEqual(X_WINS_MOVES);
+  });
+
+  it("does not record a rejected move", () => {
+    const engine = createEngine();
+    engine.playMove(4);
+
+    expect(() => engine.playMove(4)).toThrow();
+    expect(engine.moves).toHaveLength(1);
+  });
+
+  it("exposes a read-only copy", () => {
+    const engine = createEngine();
+    engine.playMove(4);
+    const { moves } = engine;
+
+    expect(Object.isFrozen(moves)).toBe(true);
+    expect(Object.isFrozen(moves[0])).toBe(true);
+    expect(engine.moves).not.toBe(moves);
+  });
+
+  it("is cleared by reset", () => {
+    const engine = createEngine();
+    playMoves(engine, [4, 0]);
+
+    engine.reset();
+
+    expect(engine.moves).toEqual([]);
+  });
+});
+
+describe("GameEngine undo", () => {
+  it("cannot undo before the first move", () => {
+    const engine = createEngine();
+
+    expect(engine.canUndo()).toBe(false);
+    expect(() => engine.undoLastMove()).toThrow(/no move to undo/);
+  });
+
+  it("clears the last cell and gives the turn back to its player", () => {
+    const engine = createEngine();
+    playMoves(engine, [4, 0]);
+
+    engine.undoLastMove();
+
+    expect(engine.board.getCell(0)).toBeNull();
+    expect(engine.board.getCell(4)).toBe("X");
+    expect(engine.currentPlayer.mark).toBe("O");
+    expect(engine.moves).toEqual([{ cellIndex: 4, mark: "X" }]);
+  });
+
+  it("can undo every move back to an empty board", () => {
+    const engine = createEngine();
+    playMoves(engine, [4, 0, 8]);
+
+    engine.undoLastMove();
+    engine.undoLastMove();
+    engine.undoLastMove();
+
+    expect(engine.board.getCells()).toEqual(Array(9).fill(null));
+    expect(engine.currentPlayer.mark).toBe("X");
+    expect(engine.canUndo()).toBe(false);
+  });
+
+  it("reopens a won game", () => {
+    const engine = createEngine();
+    playMoves(engine, X_WINS_MOVES);
+
+    engine.undoLastMove();
+
+    expect(engine.isOver()).toBe(false);
+    expect(engine.result).toEqual({ status: "in-progress", winner: null, line: null });
+    expect(engine.currentPlayer.mark).toBe("X");
+  });
+
+  it("reopens a drawn game", () => {
+    const engine = createEngine();
+    playMoves(engine, DRAW_MOVES);
+
+    engine.undoLastMove();
+
+    expect(engine.isOver()).toBe(false);
+    expect(engine.board.getEmptyCells()).toEqual([8]);
+  });
+
+  it("lets the game continue normally after an undo", () => {
+    const engine = createEngine();
+    playMoves(engine, [0, 3, 1, 4]);
+    engine.undoLastMove();
+
+    playMoves(engine, [8, 2]);
+
+    expect(engine.result).toEqual({ status: "win", winner: "X", line: [0, 1, 2] });
+  });
+});
+
+describe("GameEngine players", () => {
+  it("exposes the players in turn order", () => {
+    const engine = createEngine();
+
+    expect(engine.players.map(({ mark }) => mark)).toEqual(["X", "O"]);
+    expect(Object.isFrozen(engine.players)).toBe(true);
   });
 });
