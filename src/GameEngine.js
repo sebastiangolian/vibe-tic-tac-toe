@@ -7,9 +7,17 @@ const PLAYER_COUNT = 2;
 const MARK_PATTERN = /^\S$/u;
 
 // Board methods the engine itself relies on.
-const REQUIRED_BOARD_METHODS = ["setCell", "reset"];
+const REQUIRED_BOARD_METHODS = ["setCell", "clearCell", "reset"];
 
-// Orchestrates a match: turn order, moves and outcome detection.
+/**
+ * A move that has been played.
+ *
+ * @typedef {Object} Move
+ * @property {number} cellIndex
+ * @property {string} mark
+ */
+
+// Orchestrates a match: turn order, moves, move history, undo and outcome detection.
 // Depends only on the Board and WinStrategy abstractions, received via constructor injection
 // (Dependency Inversion) — it has no knowledge of their concrete implementations.
 export class GameEngine {
@@ -18,6 +26,8 @@ export class GameEngine {
   #winStrategy;
   #currentPlayerIndex;
   #result;
+  /** @type {Readonly<Move>[]} */
+  #moves = [];
 
   /**
    * @param {import("./Board.js").Board} board
@@ -42,6 +52,11 @@ export class GameEngine {
     return this.#board;
   }
 
+  /** @returns {ReadonlyArray<import("./Player.js").Player>} the players, in turn order */
+  get players() {
+    return this.#players;
+  }
+
   get currentPlayer() {
     return this.#players[this.#currentPlayerIndex];
   }
@@ -49,6 +64,11 @@ export class GameEngine {
   /** @returns {Readonly<import("./WinStrategy.js").GameResult>} */
   get result() {
     return this.#result;
+  }
+
+  /** @returns {ReadonlyArray<Readonly<Move>>} the moves of the current game, oldest first */
+  get moves() {
+    return Object.freeze([...this.#moves]);
   }
 
   isOver() {
@@ -60,20 +80,44 @@ export class GameEngine {
       throw new Error("Cannot play a move after the game has ended");
     }
 
-    this.#board.setCell(cellIndex, this.currentPlayer.mark);
-    const result = this.#winStrategy.getResult(this.#board);
-    this.#assertValidResult(result);
-    this.#result = GameEngine.#freezeResult(result);
+    const { mark } = this.currentPlayer;
+    this.#board.setCell(cellIndex, mark);
+    this.#moves.push(Object.freeze({ cellIndex, mark }));
+    this.#updateResult();
 
     if (!this.isOver()) {
       this.#advanceToNextPlayer();
     }
   }
 
+  canUndo() {
+    return this.#moves.length > 0;
+  }
+
+  // Reverts the most recent move — also one that ended the game — and gives the turn back to
+  // the player who made it.
+  undoLastMove() {
+    if (!this.canUndo()) {
+      throw new Error("There is no move to undo");
+    }
+
+    const { cellIndex, mark } = this.#moves.pop();
+    this.#board.clearCell(cellIndex);
+    this.#currentPlayerIndex = this.#players.findIndex((player) => player.mark === mark);
+    this.#updateResult();
+  }
+
   reset() {
     this.#board.reset();
     this.#currentPlayerIndex = 0;
+    this.#moves = [];
     this.#result = GameEngine.#initialResult();
+  }
+
+  #updateResult() {
+    const result = this.#winStrategy.getResult(this.#board);
+    this.#assertValidResult(result);
+    this.#result = GameEngine.#freezeResult(result);
   }
 
   #advanceToNextPlayer() {

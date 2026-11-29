@@ -46,6 +46,10 @@ describe("Board", () => {
       expect(() => board.setCell(index, "X")).toThrow(RangeError);
     });
 
+    it.each(INVALID_INDICES)("clearCell rejects %s", (index) => {
+      expect(() => board.clearCell(index)).toThrow(RangeError);
+    });
+
     it.each(INVALID_INDICES)("isCellEmpty rejects %s", (index) => {
       expect(() => board.isCellEmpty(index)).toThrow(RangeError);
     });
@@ -68,6 +72,46 @@ describe("Board", () => {
       board.setCell(2, "X");
 
       expect(() => board.setCell(2, "X")).toThrow(/already occupied/);
+    });
+  });
+
+  describe("clearCell", () => {
+    it("empties an occupied cell so it can be played again", () => {
+      board.setCell(4, "X");
+
+      board.clearCell(4);
+
+      expect(board.isCellEmpty(4)).toBe(true);
+      expect(board.getEmptyCells()).toContain(4);
+      board.setCell(4, "O");
+      expect(board.getCell(4)).toBe("O");
+    });
+
+    it("rejects clearing an empty cell", () => {
+      expect(() => board.clearCell(4)).toThrow(/Cell 4 is already empty/);
+    });
+  });
+
+  describe("clone", () => {
+    it("copies the current cells", () => {
+      board.setCell(0, "X");
+      board.setCell(4, "O");
+
+      const copy = board.clone();
+
+      expect(copy).toBeInstanceOf(Board);
+      expect(copy.getCells()).toEqual(board.getCells());
+    });
+
+    it("is independent of the original board", () => {
+      board.setCell(0, "X");
+      const copy = board.clone();
+
+      copy.setCell(1, "O");
+      board.clearCell(0);
+
+      expect(board.getCell(1)).toBeNull();
+      expect(copy.getCell(0)).toBe("X");
     });
   });
 
