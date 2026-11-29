@@ -1,0 +1,16 @@
+{
+  "name": "vibe-tic-tac-toe",
+  "private": true,
+  "description": "A Tic-Tac-Toe game built with vanilla JavaScript, designed around SOLID principles.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
+}

@@ -23,11 +23,27 @@ Then visit `http://localhost:8080`.
 
 ## Running tests
 
-Tests use Node's built-in test runner (Node 22+), so there is nothing to install:
+Unit tests live in [`tests/`](tests/) and run on [Vitest](https://vitest.dev/), with
+[jsdom](https://github.com/jsdom/jsdom) providing the DOM for `DomRenderer` and `InputHandler`.
+They are development-only dependencies — the game itself still ships as plain files with no build
+step. With Node 22.22+ installed:
 
 ```bash
-node --test
+npm install
+npm test            # single run
+npm run test:watch  # re-run on every change
 ```
+
+| Test file | Covers |
+| --- | --- |
+| [`Board.test.js`](tests/Board.test.js) | Invalid indices, occupied cells, `isFull`, `reset`. |
+| [`GameEngine.test.js`](tests/GameEngine.test.js) | Dependency validation, turn order, win, draw, no moves after the game ends, reset, the `WinStrategy` contract. |
+| [`ThreeByThreeWinStrategy.test.js`](tests/ThreeByThreeWinStrategy.test.js) | All 8 winning lines for both marks, draw and in-progress states. |
+| [`InputHandler.test.js`](tests/InputHandler.test.js) | Clicks on a cell and clicks outside any cell. |
+| [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, winning-line overlay for every line. |
+
+The [Tests workflow](.github/workflows/test.yml) runs the suite on every pull request and push to
+`main`.
 
 ## Architecture
 
