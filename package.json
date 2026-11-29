@@ -4,9 +4,11 @@
   "description": "A Tic-Tac-Toe game built with vanilla JavaScript, designed around SOLID principles.",
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.2"
   },

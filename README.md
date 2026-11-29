@@ -100,8 +100,38 @@ npm run test:watch  # re-run on every change
 | [`MoveHistoryRenderer.test.js`](tests/MoveHistoryRenderer.test.js), [`StatisticsRenderer.test.js`](tests/StatisticsRenderer.test.js) | The move list (default and custom formatter) and its placeholder, the statistics list. |
 | [`main.test.js`](tests/main.test.js) | The real `index.html` and `main.js` wired together: history, undo, statistics saved across page loads, playing the computer, and every new control, status and panel translated after switching language mid-game. |
 
-The [Tests workflow](.github/workflows/test.yml) runs the suite on every pull request and push to
-`main`.
+### Browser (end-to-end) tests
+
+The unit tests are complemented by a small [Playwright](https://playwright.dev/) suite in
+[`e2e/`](e2e/) that plays the real game in Chromium — real focus, keyboard, rendering,
+`localStorage` and timers. Playwright starts a tiny static server
+([`e2e/static-server.js`](e2e/static-server.js)) for the project root, so the tests run against
+the same files that are published, with no build step. The files use the `*.e2e.js` suffix, so
+`npm test` (Vitest) never picks them up.
+
+```bash
+npm install
+npx playwright install chromium   # once: downloads the browser (add --with-deps on Linux CI)
+npm run test:e2e
+```
+
+To keep the tests deterministic, games against the computer use Playwright's
+[fake clock](https://playwright.dev/docs/clock): the computer's delayed reply only happens when a
+test advances time explicitly, and `Math.random` is fixed so the easy opponent always takes the
+first free cell. On failure, a screenshot and a trace are saved in `test-results/` (open a trace
+with `npx playwright show-trace <path>/trace.zip`).
+
+| Test file | Covers |
+| --- | --- |
+| [`gameplay.e2e.js`](e2e/gameplay.e2e.js) | Two-player turns, win (with the winning line) and draw, clicks ignored after the game ends, undo, New Game. |
+| [`computer.e2e.js`](e2e/computer.e2e.js) | Easy and hard opponents, the delayed reply, clicks ignored while the computer thinks, undo of both moves, undo cancelling a pending reply. |
+| [`languages.e2e.js`](e2e/languages.e2e.js) | Switching English → Polish → Spanish mid-game: controls, status, move history, statistics, cell and board labels, computer messages; the language kept after a reload. |
+| [`keyboard.e2e.js`](e2e/keyboard.e2e.js) | Tab order, arrows, Home/End and Ctrl+Home/End on the board, Enter/Space to play, focus kept after a move and after the computer's reply, the status live region. |
+| [`statistics.e2e.js`](e2e/statistics.e2e.js) | Wins and draws counted per mode, kept after a reload, cleared by Reset statistics. |
+
+The [Tests workflow](.github/workflows/test.yml) runs both suites on every pull request and push
+to `main`; when the browser tests fail, their report, screenshots and traces are uploaded as the
+`playwright-report` artifact.
 
 ## Architecture
 
