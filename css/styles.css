@@ -35,11 +35,17 @@ h1 {
 
 #board {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 0.5rem;
   width: 100%;
   height: 100%;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
 }
 
 .win-line {
@@ -97,12 +103,18 @@ h1 {
   transition: background-color 0.15s ease;
 }
 
-.cell:hover:not(:disabled) {
+.cell:hover:not([aria-disabled="true"]) {
   background: #334155;
 }
 
-.cell:disabled {
+.cell[aria-disabled="true"] {
   cursor: default;
+}
+
+.cell:focus-visible,
+#reset-button:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 #reset-button {
@@ -129,4 +141,17 @@ h1 {
   bottom: 0.75rem;
   font-size: 0.75rem;
   color: #64748b;
+}
+
+/* Hidden on screen but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
