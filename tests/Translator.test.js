@@ -34,6 +34,16 @@ describe("translations", () => {
       expect(TRANSLATIONS[language][key]).toContain("{content}");
     }
   });
+  it.each(Object.keys(TRANSLATIONS))("keep the gameplay placeholders in %s", (language) => {
+    const texts = TRANSLATIONS[language];
+    for (const key of ["move", "computerPlayed"]) {
+      expect(texts[key]).toContain("{row}");
+      expect(texts[key]).toContain("{column}");
+    }
+    for (const key of ["move", "yourTurn", "statisticsWins"]) {
+      expect(texts[key]).toContain("{mark}");
+    }
+  });
 });
 
 describe("Translator", () => {
