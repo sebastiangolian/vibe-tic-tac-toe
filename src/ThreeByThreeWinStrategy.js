@@ -1,4 +1,4 @@
-import { WinStrategy } from "./WinStrategy.js";
+import { GAME_STATUS, WinStrategy } from "./WinStrategy.js";
 
 const WIN_LINES = [
   [0, 1, 2],
@@ -19,14 +19,14 @@ export class ThreeByThreeWinStrategy extends WinStrategy {
     for (const line of WIN_LINES) {
       const [a, b, c] = line;
       if (cells[a] !== null && cells[a] === cells[b] && cells[b] === cells[c]) {
-        return { status: "win", winner: cells[a], line };
+        return { status: GAME_STATUS.WIN, winner: cells[a], line };
       }
     }
 
     if (board.isFull()) {
-      return { status: "draw", winner: null, line: null };
+      return { status: GAME_STATUS.DRAW, winner: null, line: null };
     }
 
-    return { status: "in-progress", winner: null, line: null };
+    return { status: GAME_STATUS.IN_PROGRESS, winner: null, line: null };
   }
 }
