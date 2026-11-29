@@ -3,18 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tic-Tac-Toe</title>
+<title data-i18n="title">Tic-Tac-Toe</title>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <main>
-  <h1>Tic-Tac-Toe</h1>
+  <div class="language-picker">
+    <label for="language-select" data-i18n="language">Language</label>
+    <select id="language-select"></select>
+  </div>
+  <h1 data-i18n="title">Tic-Tac-Toe</h1>
   <p id="status"></p>
   <div id="board-wrapper">
     <div id="board"></div>
     <div id="win-line" class="win-line"></div>
   </div>
-  <button id="reset-button" type="button">New Game</button>
+  <button id="reset-button" type="button" data-i18n="newGame">New Game</button>
 </main>
 <div id="version"></div>
 <script type="module" src="src/main.js"></script>

@@ -10,6 +10,14 @@ Two players, X and O, take turns marking empty cells on a 3x3 grid. The first pl
 three of their own marks horizontally, vertically or diagonally wins. If all nine cells are filled
 without a winner, the game ends in a draw. X always moves first.
 
+## Languages
+
+The game is available in English (default), Polish and Spanish. Pick a language from the selector
+above the board; the choice is remembered in the browser (`localStorage`) for the next visit.
+
+To add a language, add its texts to [`src/translations.js`](src/translations.js) with exactly the
+same keys as English — a unit test fails if any key is missing.
+
 ## Running locally
 
 The game is a static site with no build step or dependencies. Serve the project root with any
@@ -41,6 +49,9 @@ npm run test:watch  # re-run on every change
 | [`ThreeByThreeWinStrategy.test.js`](tests/ThreeByThreeWinStrategy.test.js) | All 8 winning lines for both marks, draw and in-progress states. |
 | [`InputHandler.test.js`](tests/InputHandler.test.js) | Clicks on a cell and clicks outside any cell. |
 | [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, winning-line overlay for every line. |
+| [`Translator.test.js`](tests/Translator.test.js) | Complete translations for every language, switching language, placeholders, fallbacks. |
+| [`LanguageStore.test.js`](tests/LanguageStore.test.js) | Saving and loading the chosen language, missing or blocked storage. |
+| [`LanguageSwitcher.test.js`](tests/LanguageSwitcher.test.js) | Language options, reporting the choice, translating static page texts and `lang`. |
 
 The [Tests workflow](.github/workflows/test.yml) runs the suite on every pull request and push to
 `main`.
@@ -60,6 +71,10 @@ independently replaceable pieces:
 | [`src/Renderer.js`](src/Renderer.js) | Abstraction for presenting game state, so the game logic never depends on a concrete UI (**Dependency Inversion**). |
 | [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board and status message into the DOM. |
 | [`src/InputHandler.js`](src/InputHandler.js) | Translates DOM clicks into move requests through a callback, without depending on `GameEngine`'s full interface (**Interface Segregation**). |
+| [`src/translations.js`](src/translations.js) | UI texts for every supported language; English is the default. |
+| [`src/Translator.js`](src/Translator.js) | Looks up texts in the active language, with placeholders and a fallback to English. |
+| [`src/LanguageStore.js`](src/LanguageStore.js) | Remembers the chosen language in browser storage, tolerating storage being unavailable. |
+| [`src/LanguageSwitcher.js`](src/LanguageSwitcher.js) | Fills the language selector and translates the static page texts marked with `data-i18n`. |
 | [`src/main.js`](src/main.js) | Composition root — the only place that wires all the concrete pieces together. |
 
 See [TODO.md](TODO.md) for the original design breakdown and progress.
