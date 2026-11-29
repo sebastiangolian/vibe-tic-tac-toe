@@ -21,6 +21,14 @@ python3 -m http.server 8080
 
 Then visit `http://localhost:8080`.
 
+## Running tests
+
+Tests use Node's built-in test runner (Node 22+), so there is nothing to install:
+
+```bash
+node --test
+```
+
 ## Architecture
 
 Each module has a single, narrow responsibility, and the game is assembled from small,
@@ -30,9 +38,9 @@ independently replaceable pieces:
 | --- | --- |
 | [`src/Board.js`](src/Board.js) | Owns the 3x3 grid state only — no game rules, no rendering (**Single Responsibility**). |
 | [`src/Player.js`](src/Player.js) | Represents a participant and their mark. |
-| [`src/WinStrategy.js`](src/WinStrategy.js) | Abstraction for win/draw detection. New rule sets can be added without changing existing code (**Open/Closed**). |
+| [`src/WinStrategy.js`](src/WinStrategy.js) | Abstraction for win/draw detection, including the `GameResult` contract every strategy must return. New rule sets can be added without changing existing code (**Open/Closed**). |
 | [`src/ThreeByThreeWinStrategy.js`](src/ThreeByThreeWinStrategy.js) | Default win/draw rules for a standard 3x3 board; substitutable for any other `WinStrategy` implementation (**Liskov Substitution**). |
-| [`src/GameEngine.js`](src/GameEngine.js) | Orchestrates turns and moves. Receives `Board`, `Player`s and a `WinStrategy` via constructor injection, depending only on their abstractions (**Dependency Inversion**). |
+| [`src/GameEngine.js`](src/GameEngine.js) | Orchestrates turns and moves. Receives `Board`, `Player`s and a `WinStrategy` via constructor injection, depending only on their abstractions (**Dependency Inversion**). Validates its dependencies (exactly two players with distinct, single-character marks) and every result returned by the strategy. |
 | [`src/Renderer.js`](src/Renderer.js) | Abstraction for presenting game state, so the game logic never depends on a concrete UI (**Dependency Inversion**). |
 | [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board and status message into the DOM. |
 | [`src/InputHandler.js`](src/InputHandler.js) | Translates DOM clicks into move requests through a callback, without depending on `GameEngine`'s full interface (**Interface Segregation**). |
