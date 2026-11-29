@@ -122,6 +122,19 @@ describe("DomRenderer", () => {
       cells.forEach((cell) => expect(cell.getAttribute("aria-disabled")).toBe("true"));
     });
 
+    it("builds the cell labels with the given formatter", () => {
+      const formatCellLabel = ({ row, column, mark, isWinningCell }) =>
+        `${row}/${column}/${mark ?? "-"}/${isWinningCell}`;
+      renderer = new DomRenderer(boardElement, statusElement, winLineElement, formatCellLabel);
+
+      renderer.render(["X", "X", "X", "O", "O", null, null, null, null], "X wins!", [0, 1, 2]);
+
+      const labels = renderedCells().map((cell) => cell.getAttribute("aria-label"));
+      expect(labels[0]).toBe("1/1/X/true");
+      expect(labels[3]).toBe("2/1/O/false");
+      expect(labels[8]).toBe("3/3/-/false");
+    });
+
     it("makes the empty cells available again after a reset", () => {
       renderer.render(["X", "X", "X", "O", "O", null, null, null, null], "X wins!", [0, 1, 2]);
       renderer.render(EMPTY_CELLS, "X's turn", null);
