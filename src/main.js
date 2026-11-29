@@ -4,6 +4,7 @@ import { ThreeByThreeWinStrategy } from "./ThreeByThreeWinStrategy.js";
 import { GameEngine } from "./GameEngine.js";
 import { DomRenderer } from "./DomRenderer.js";
 import { InputHandler } from "./InputHandler.js";
+import { BoardKeyboardNavigation } from "./BoardKeyboardNavigation.js";
 import { APP_VERSION } from "./version.js";
 
 const boardElement = document.getElementById("board");
@@ -44,6 +45,8 @@ new InputHandler(boardElement, (index) => {
   engine.playMove(index);
   update();
 });
+
+new BoardKeyboardNavigation(boardElement);
 
 resetButton.addEventListener("click", () => {
   engine.reset();

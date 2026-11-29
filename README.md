@@ -10,6 +10,24 @@ Two players, X and O, take turns marking empty cells on a 3x3 grid. The first pl
 three of their own marks horizontally, vertically or diagonally wins. If all nine cells are filled
 without a winner, the game ends in a draw. X always moves first.
 
+## Keyboard and screen reader support
+
+The game is fully playable without a mouse:
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move between the board and the **New Game** button. The board is a single Tab stop that remembers the last used cell. |
+| Arrow keys | Move one cell up, down, left or right. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the first / last cell of the current row. |
+| <kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd> | Jump to the first / last cell of the board. |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Place your mark in the focused cell, or start a new game on the **New Game** button. |
+
+For assistive technologies, the board follows the WAI-ARIA
+[grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/): each cell is labelled with its
+position and content (for example "Row 2, column 3, empty"), played cells are marked as
+unavailable but stay focusable, and the turn and game result are announced through a polite live
+region. Keyboard focus stays on the played cell after every move.
+
 ## Running locally
 
 The game is a static site with no build step or dependencies. Serve the project root with any
@@ -24,7 +42,8 @@ Then visit `http://localhost:8080`.
 ## Running tests
 
 Unit tests live in [`tests/`](tests/) and run on [Vitest](https://vitest.dev/), with
-[jsdom](https://github.com/jsdom/jsdom) providing the DOM for `DomRenderer` and `InputHandler`.
+[jsdom](https://github.com/jsdom/jsdom) providing the DOM for `DomRenderer`, `InputHandler` and
+`BoardKeyboardNavigation`.
 They are development-only dependencies — the game itself still ships as plain files with no build
 step. With Node 22.22+ installed:
 
@@ -40,7 +59,8 @@ npm run test:watch  # re-run on every change
 | [`GameEngine.test.js`](tests/GameEngine.test.js) | Dependency validation, turn order, win, draw, no moves after the game ends, reset, the `WinStrategy` contract. |
 | [`ThreeByThreeWinStrategy.test.js`](tests/ThreeByThreeWinStrategy.test.js) | All 8 winning lines for both marks, draw and in-progress states. |
 | [`InputHandler.test.js`](tests/InputHandler.test.js) | Clicks on a cell and clicks outside any cell. |
-| [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, winning-line overlay for every line. |
+| [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, grid structure, cell labels and availability, focus kept after a move, winning-line overlay for every line. |
+| [`BoardKeyboardNavigation.test.js`](tests/BoardKeyboardNavigation.test.js) | Arrow keys, Home/End, Ctrl+Home/End, board edges, roving tabindex, keys and modifiers left to the browser. |
 
 The [Tests workflow](.github/workflows/test.yml) runs the suite on every pull request and push to
 `main`.
@@ -58,8 +78,9 @@ independently replaceable pieces:
 | [`src/ThreeByThreeWinStrategy.js`](src/ThreeByThreeWinStrategy.js) | Default win/draw rules for a standard 3x3 board; substitutable for any other `WinStrategy` implementation (**Liskov Substitution**). |
 | [`src/GameEngine.js`](src/GameEngine.js) | Orchestrates turns and moves. Receives `Board`, `Player`s and a `WinStrategy` via constructor injection, depending only on their abstractions (**Dependency Inversion**). Validates its dependencies (exactly two players with distinct, single-character marks) and every result returned by the strategy. |
 | [`src/Renderer.js`](src/Renderer.js) | Abstraction for presenting game state, so the game logic never depends on a concrete UI (**Dependency Inversion**). |
-| [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board and status message into the DOM. |
+| [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board (as an accessible ARIA grid, updated in place so focus is kept) and the status message into the DOM. |
 | [`src/InputHandler.js`](src/InputHandler.js) | Translates DOM clicks into move requests through a callback, without depending on `GameEngine`'s full interface (**Interface Segregation**). |
+| [`src/BoardKeyboardNavigation.js`](src/BoardKeyboardNavigation.js) | Moves keyboard focus between cells (arrow keys, Home/End) with a roving tabindex. Independent of the game rules and of the renderer; placing a mark still goes through `InputHandler`. |
 | [`src/main.js`](src/main.js) | Composition root — the only place that wires all the concrete pieces together. |
 
 See [TODO.md](TODO.md) for the original design breakdown and progress.
