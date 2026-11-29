@@ -3,22 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tic-Tac-Toe</title>
+<title data-i18n="title">Tic-Tac-Toe</title>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <main>
-  <h1>Tic-Tac-Toe</h1>
+  <div class="language-picker">
+    <label for="language-select" data-i18n="language">Language</label>
+    <select id="language-select"></select>
+  </div>
+  <h1 data-i18n="title">Tic-Tac-Toe</h1>
   <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p id="board-help" class="visually-hidden">
+  <p id="board-help" class="visually-hidden" data-i18n="boardHelp">
     Use the arrow keys to move between cells, Home and End to jump to the start or end of a row,
     and Enter or Space to place your mark.
   </p>
   <div id="board-wrapper">
-    <div id="board" role="grid" aria-label="Game board" aria-describedby="board-help"></div>
+    <div id="board" role="grid" aria-label="Game board" data-i18n-aria-label="boardLabel" aria-describedby="board-help"></div>
     <div id="win-line" class="win-line" aria-hidden="true"></div>
   </div>
-  <button id="reset-button" type="button">New Game</button>
+  <button id="reset-button" type="button" data-i18n="newGame">New Game</button>
 </main>
 <div id="version"></div>
 <script type="module" src="src/main.js"></script>

@@ -16,6 +16,22 @@ const WIN_LINE_CLASS_BY_KEY = {
   "2,4,6": "win-line--diag-anti",
 };
 
+/**
+ * Describes one cell for assistive technologies.
+ * @callback CellLabelFormatter
+ * @param {{ row: number, column: number, mark: string | null, isWinningCell: boolean }} cell
+ *   1-based row and column, the cell's mark (null when empty) and whether it is on the winning line
+ * @returns {string}
+ */
+
+/** @type {CellLabelFormatter} */
+function describeCellInEnglish({ row, column, mark, isWinningCell }) {
+  const content = mark ?? "empty";
+  const suffix = isWinningCell ? ", winning line" : "";
+
+  return `Row ${row}, column ${column}, ${content}${suffix}`;
+}
+
 // Draws board cells, the status message and the winning-line overlay into the DOM.
 // Knows nothing about game rules beyond the 3x3 layout it renders.
 //
@@ -27,14 +43,23 @@ export class DomRenderer extends Renderer {
   #boardElement;
   #statusElement;
   #winLineElement;
+  #formatCellLabel;
   /** @type {HTMLButtonElement[]} */
   #cellElements = [];
 
-  constructor(boardElement, statusElement, winLineElement) {
+  /**
+   * @param {HTMLElement} boardElement
+   * @param {HTMLElement} statusElement
+   * @param {HTMLElement} winLineElement
+   * @param {CellLabelFormatter} [formatCellLabel] builds each cell's aria-label, e.g. in the
+   *   player's language; English by default
+   */
+  constructor(boardElement, statusElement, winLineElement, formatCellLabel = describeCellInEnglish) {
     super();
     this.#boardElement = boardElement;
     this.#statusElement = statusElement;
     this.#winLineElement = winLineElement;
+    this.#formatCellLabel = formatCellLabel;
   }
 
   render(cells, statusMessage, winningLine = null) {
@@ -59,7 +84,15 @@ export class DomRenderer extends Renderer {
       const isWinningCell = isGameWon && winningLine.includes(index);
 
       cell.textContent = mark ?? "";
-      cell.setAttribute("aria-label", DomRenderer.#describeCell(index, mark, isWinningCell));
+      cell.setAttribute(
+        "aria-label",
+        this.#formatCellLabel({
+          row: Math.floor(index / GRID_SIZE) + 1,
+          column: (index % GRID_SIZE) + 1,
+          mark,
+          isWinningCell,
+        })
+      );
       // aria-disabled instead of the `disabled` property: a disabled button drops keyboard focus
       // and leaves the arrow-key navigation, while this keeps every cell reachable and announced.
       cell.setAttribute("aria-disabled", String(mark !== null || isGameWon));
@@ -109,14 +142,5 @@ export class DomRenderer extends Renderer {
     if (this.#statusElement.textContent !== statusMessage) {
       this.#statusElement.textContent = statusMessage;
     }
-  }
-
-  static #describeCell(index, mark, isWinningCell) {
-    const row = Math.floor(index / GRID_SIZE) + 1;
-    const column = (index % GRID_SIZE) + 1;
-    const content = mark ?? "empty";
-    const suffix = isWinningCell ? ", winning line" : "";
-
-    return `Row ${row}, column ${column}, ${content}${suffix}`;
   }
 }

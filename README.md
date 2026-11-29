@@ -28,6 +28,15 @@ position and content (for example "Row 2, column 3, empty"), played cells are ma
 unavailable but stay focusable, and the turn and game result are announced through a polite live
 region. Keyboard focus stays on the played cell after every move.
 
+## Languages
+
+The game is available in English (default), Polish and Spanish. Pick a language from the selector
+above the board; the choice is remembered in the browser (`localStorage`) for the next visit.
+
+To add a language, add its texts to [`src/translations.js`](src/translations.js) with exactly the
+same keys as English — a unit test fails if any key is missing. The screen reader texts (board
+label, keyboard help and cell labels) are translated too.
+
 ## Running locally
 
 The game is a static site with no build step or dependencies. Serve the project root with any
@@ -59,8 +68,11 @@ npm run test:watch  # re-run on every change
 | [`GameEngine.test.js`](tests/GameEngine.test.js) | Dependency validation, turn order, win, draw, no moves after the game ends, reset, the `WinStrategy` contract. |
 | [`ThreeByThreeWinStrategy.test.js`](tests/ThreeByThreeWinStrategy.test.js) | All 8 winning lines for both marks, draw and in-progress states. |
 | [`InputHandler.test.js`](tests/InputHandler.test.js) | Clicks on a cell and clicks outside any cell. |
-| [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, grid structure, cell labels and availability, focus kept after a move, winning-line overlay for every line. |
+| [`DomRenderer.test.js`](tests/DomRenderer.test.js) | Board and status rendering, grid structure, cell labels (default and custom formatter) and availability, focus kept after a move, winning-line overlay for every line. |
 | [`BoardKeyboardNavigation.test.js`](tests/BoardKeyboardNavigation.test.js) | Arrow keys, Home/End, Ctrl+Home/End, board edges, roving tabindex, keys and modifiers left to the browser. |
+| [`Translator.test.js`](tests/Translator.test.js) | Complete translations for every language, switching language, placeholders, fallbacks. |
+| [`LanguageStore.test.js`](tests/LanguageStore.test.js) | Saving and loading the chosen language, missing or blocked storage. |
+| [`LanguageSwitcher.test.js`](tests/LanguageSwitcher.test.js) | Language options, reporting the choice, translating static page texts and `lang`. |
 
 The [Tests workflow](.github/workflows/test.yml) runs the suite on every pull request and push to
 `main`.
@@ -78,9 +90,13 @@ independently replaceable pieces:
 | [`src/ThreeByThreeWinStrategy.js`](src/ThreeByThreeWinStrategy.js) | Default win/draw rules for a standard 3x3 board; substitutable for any other `WinStrategy` implementation (**Liskov Substitution**). |
 | [`src/GameEngine.js`](src/GameEngine.js) | Orchestrates turns and moves. Receives `Board`, `Player`s and a `WinStrategy` via constructor injection, depending only on their abstractions (**Dependency Inversion**). Validates its dependencies (exactly two players with distinct, single-character marks) and every result returned by the strategy. |
 | [`src/Renderer.js`](src/Renderer.js) | Abstraction for presenting game state, so the game logic never depends on a concrete UI (**Dependency Inversion**). |
-| [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board (as an accessible ARIA grid, updated in place so focus is kept) and the status message into the DOM. |
+| [`src/DomRenderer.js`](src/DomRenderer.js) | Draws the board (as an accessible ARIA grid, updated in place so focus is kept) and the status message into the DOM. Cell labels come from an injectable formatter, so they can be translated. |
 | [`src/InputHandler.js`](src/InputHandler.js) | Translates DOM clicks into move requests through a callback, without depending on `GameEngine`'s full interface (**Interface Segregation**). |
 | [`src/BoardKeyboardNavigation.js`](src/BoardKeyboardNavigation.js) | Moves keyboard focus between cells (arrow keys, Home/End) with a roving tabindex. Independent of the game rules and of the renderer; placing a mark still goes through `InputHandler`. |
+| [`src/translations.js`](src/translations.js) | UI texts for every supported language; English is the default. |
+| [`src/Translator.js`](src/Translator.js) | Looks up texts in the active language, with placeholders and a fallback to English. |
+| [`src/LanguageStore.js`](src/LanguageStore.js) | Remembers the chosen language in browser storage, tolerating storage being unavailable. |
+| [`src/LanguageSwitcher.js`](src/LanguageSwitcher.js) | Fills the language selector and translates the static page texts marked with `data-i18n` or `data-i18n-aria-label`. |
 | [`src/main.js`](src/main.js) | Composition root — the only place that wires all the concrete pieces together. |
 
 See [TODO.md](TODO.md) for the original design breakdown and progress.
